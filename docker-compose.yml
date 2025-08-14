@@ -1,0 +1,65 @@
+version: "3.8"
+
+services:
+  cassandra:
+    image: cassandra:4.1
+    container_name: cassandra
+    ports:
+      - "9042:9042"
+    environment:
+      CASSANDRA_CLUSTER_NAME: TestCluster
+      CASSANDRA_AUTHENTICATOR: PasswordAuthenticator
+      CASSANDRA_PASSWORD_SEEDER: "true"
+      CASSANDRA_PASSWORD: cassandra
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -u cassandra -p cassandra -e 'describe keyspaces'"]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - cassandra_data:/var/lib/cassandra
+
+  cassandra-init:
+    image: cassandra:4.1
+    container_name: cassandra-init
+    depends_on:
+      cassandra:
+        condition: service_healthy
+    entrypoint: >
+      bash -c "
+        echo 'Waiting for Cassandra to be ready...' &&
+        sleep 10 &&
+        cqlsh cassandra -u cassandra -p cassandra -e \"
+        CREATE KEYSPACE IF NOT EXISTS my_keyspace
+        WITH replication = {'class':'SimpleStrategy','replication_factor':'1'};
+        CREATE TABLE IF NOT EXISTS my_keyspace.users (
+          id text PRIMARY KEY,
+          username TEXT,
+          password TEXT,
+          name TEXT,
+          email TEXT,
+          dob DATE,
+          roles SET<TEXT>
+        );
+        \" &&
+        echo 'Schema + Data Created.'
+      "
+
+  cassandra-web:
+    image: ipushc/cassandra-web
+    container_name: cassandra-web
+    ports:
+      - "3000:3000"
+    environment:
+      CASSANDRA_HOSTS: cassandra
+      CASSANDRA_PORT: 9042
+      CASSANDRA_USER: cassandra
+      CASSANDRA_PASSWORD: cassandra
+    volumes:
+      - cassandra_web_data:/root/.cassandra-web  # Persist GUI settings
+    depends_on:
+      - cassandra
+
+volumes:
+  cassandra_data:
+  cassandra_web_data:
