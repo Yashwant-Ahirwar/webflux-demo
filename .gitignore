@@ -1,0 +1,42 @@
+# Maven
+target/
+pom.xml.tag
+pom.xml.versions
+pom.xml.bak
+release.properties
+dependency-reduced-pom.xml
+build/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# Java
+*.class
+*.jar
+*.war
+*.ear
+*.zip
+*.tar.gz
+hs_err_pid*.log
+
+# Spring Boot
+*.log
+logs/
+tmp/
+.settings/
+.project
+.classpath
+
+# Operating System
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Environment variables / Configuration
+.env
+application*.properties.example
+application*.yml.example
